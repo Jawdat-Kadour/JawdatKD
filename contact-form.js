@@ -1,8 +1,9 @@
 // Contact Form JavaScript for EmailJS Integration
 document.addEventListener("DOMContentLoaded", function () {
-  // Initialize EmailJS with your user ID (you'll need to replace this with your actual EmailJS user ID)
-  // This should be done in a separate file or in a script tag in your HTML
-  // emailjs.init("YOUR_USER_ID");
+  // EmailJS is loaded with "defer" just before this file, so it is ready here.
+  if (window.emailjs) {
+    emailjs.init("Bo3YLlUdqSrJUplIP");
+  }
 
   const contactForm = document.getElementById("contact-form");
   const submitButton = document.getElementById("submit-button");
@@ -15,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Change button text/state to indicate processing
       submitButton.disabled = true;
       const originalButtonText = submitButton.innerHTML;
-      submitButton.innerHTML = '<span class="animate-pulse">Sending...</span>';
+      submitButton.innerHTML = '<span class="animate-pulse">Sending…</span>';
 
       // Validate form
       const name = document.getElementById("name").value.trim();
@@ -25,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Simple validation
       if (!name || !email || !subject || !message) {
-        showStatus("error", "Please fill in all fields");
+        showStatus("error", "Fill in every field before sending.");
         resetButton();
         return;
       }
@@ -33,7 +34,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Email validation
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(email)) {
-        showStatus("error", "Please enter a valid email address");
+        showStatus("error", "Enter a valid email address, like name@example.com.");
         resetButton();
         return;
       }
@@ -46,6 +47,12 @@ document.addEventListener("DOMContentLoaded", function () {
         message: message,
       };
 
+      if (!window.emailjs) {
+        showStatus("error", "The message service did not load. Email jkad7619@gmail.com directly.");
+        resetButton();
+        return;
+      }
+
       // Send email using EmailJS
       emailjs
         .send("service_z0zhtle", "template_xuczplu", templateParams)
@@ -53,7 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
           console.log("SUCCESS!", response.status, response.text);
           showStatus(
             "success",
-            "Message sent successfully! I will get back to you soon."
+            "Message sent. I will get back to you soon."
           );
           contactForm.reset();
         })
@@ -61,7 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
           console.log("FAILED...", error);
           showStatus(
             "error",
-            "Failed to send message. Please try again later."
+            "The message could not be sent. Try again, or email jkad7619@gmail.com directly."
           );
         })
         .finally(function () {
@@ -72,21 +79,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function showStatus(type, message) {
     formStatus.textContent = message;
-    formStatus.className = "mt-4 py-2 px-4 rounded-lg text-center";
+    formStatus.className = "mt-4 rounded-md border px-4 py-3 text-sm";
 
     if (type === "success") {
       formStatus.classList.add(
-        "bg-green-100",
-        "text-green-800",
-        "border",
-        "border-green-200"
+        "bg-emerald-500/10",
+        "text-emerald-300",
+        "border-emerald-400/40"
       );
     } else {
       formStatus.classList.add(
-        "bg-red-100",
-        "text-red-800",
-        "border",
-        "border-red-200"
+        "bg-rose-500/10",
+        "text-rose-300",
+        "border-rose-400/40"
       );
     }
 
@@ -101,6 +106,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function resetButton() {
     submitButton.disabled = false;
-    submitButton.innerHTML = "Send Message";
+    submitButton.innerHTML = "Send message";
   }
 });

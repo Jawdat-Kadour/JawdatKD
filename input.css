@@ -2,97 +2,326 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom Animations for Skills Section */
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ink text-darktext font-sans antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  /* The hidden attribute must win over display utilities such as .flex */
+  [hidden] {
+    display: none !important;
+  }
+
+  ::selection {
+    @apply bg-secondary text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.primary");
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
     }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  }
 }
 
-.animate-on-scroll-triggered {
-    animation: fadeInUp 0.01s ease-out forwards;
+/* ------------------------------------------------------------------
+   Components
+   ------------------------------------------------------------------ */
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  }
+
+  .skip-link {
+    @apply fixed left-4 top-4 z-[100] -translate-y-24 rounded bg-primary px-4 py-2 font-mono text-sm text-ink transition-transform;
+  }
+  .skip-link:focus {
+    @apply translate-y-0;
+  }
+
+  /* Uppercase mono labels: eyebrows, dates, metadata */
+  .label {
+    @apply font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-neutral;
+  }
+
+  /* Section heading with index number */
+  .section-head {
+    @apply mb-10 flex flex-wrap items-baseline gap-x-5 gap-y-2 md:mb-14;
+  }
+  .section-head .idx {
+    @apply font-mono text-sm tracking-[0.08em] text-secondary;
+  }
+  .section-head h2 {
+    @apply font-display text-[1.75rem] font-bold tracking-[0.03em] text-darktext sm:text-4xl;
+  }
+  .section-head p {
+    @apply basis-full text-neutral md:basis-auto md:ml-auto md:max-w-md md:text-right;
+  }
+
+  .section {
+    @apply relative border-t border-line py-20 md:py-28;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-md px-6 font-mono text-sm uppercase tracking-[0.06em] transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-out;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    @apply bg-primary text-ink shadow-[0_0_0_0_rgba(0,220,255,0)] hover:shadow-[0_0_28px_-4px_rgba(0,220,255,0.6)];
+  }
+  .btn-ghost {
+    @apply border border-darktext/25 text-darktext hover:border-primary/60 hover:text-primary;
+  }
+  .btn-sm {
+    @apply min-h-[40px] px-4 text-[0.8125rem];
+  }
+
+  /* Small status chips */
+  .chip {
+    @apply inline-flex items-center gap-2 rounded border border-line bg-surface/70 px-3 py-1.5 font-mono text-[0.8125rem] text-darktext;
+  }
+  .chip-dot {
+    @apply h-[7px] w-[7px] rounded-full bg-primary shadow-[0_0_8px_theme(colors.primary)];
+  }
+
+  /* Tags for domains and tech */
+  .tag {
+    @apply inline-flex items-center rounded border border-primary/20 bg-primary/[0.07] px-2.5 py-1 font-mono text-[0.8125rem] leading-snug text-darktext;
+  }
+  .tag-magenta {
+    @apply border-secondary/30 bg-secondary/[0.08];
+  }
+
+  /* Panels with an optional pointer spotlight */
+  .panel {
+    @apply relative rounded-lg border border-line bg-surface;
+  }
+  .spotlight {
+    background-image: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, -20%),
+      rgba(0, 220, 255, 0.07),
+      transparent 60%
+    );
+  }
+
+  /* Faint blueprint grid used behind the hero */
+  .grid-bg {
+    background-image: linear-gradient(theme("colors.line") 1px, transparent 1px),
+      linear-gradient(90deg, theme("colors.line") 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse at 70% 35%, #000 15%, transparent 72%);
+    mask-image: radial-gradient(ellipse at 70% 35%, #000 15%, transparent 72%);
+  }
+
+  /* HUD frame: four corner brackets around the portrait */
+  .hud-frame {
+    @apply relative p-4 sm:p-5;
+  }
+  .hud-frame::before,
+  .hud-frame::after,
+  .hud-frame > .hud-corners::before,
+  .hud-frame > .hud-corners::after {
+    content: "";
+    @apply pointer-events-none absolute h-7 w-7 border-primary;
+  }
+  .hud-frame::before { @apply left-0 top-0 border-l-2 border-t-2; }
+  .hud-frame::after { @apply right-0 top-0 border-r-2 border-t-2; }
+  .hud-frame > .hud-corners::before { @apply bottom-0 left-0 border-b-2 border-l-2; }
+  .hud-frame > .hud-corners::after { @apply bottom-0 right-0 border-b-2 border-r-2; }
+
+  /* Navigation */
+  .nav-link {
+    @apply relative rounded px-1 py-2 font-mono text-[0.9375rem] text-neutral transition-colors duration-200 hover:text-darktext;
+  }
+  .nav-link[aria-current="true"] {
+    @apply text-primary;
+  }
+  .nav-link::after {
+    content: "";
+    @apply absolute inset-x-1 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out;
+  }
+  .nav-link[aria-current="true"]::after,
+  .nav-link:hover::after {
+    @apply scale-x-100;
+  }
+
+  /* Timeline */
+  .timeline {
+    @apply relative pl-8 sm:pl-12;
+  }
+  .timeline-track,
+  .timeline-progress {
+    @apply absolute bottom-3 left-[7px] top-3 w-px;
+  }
+  .timeline-track {
+    @apply bg-line;
+  }
+  .timeline-progress {
+    @apply origin-top bg-gradient-to-b from-primary to-secondary;
+  }
+  .job {
+    @apply panel p-6 sm:p-8;
+  }
+  .job::before {
+    content: "";
+    @apply absolute -left-8 top-8 h-[15px] w-[15px] rounded-full border-2 border-primary bg-ink sm:-left-12;
+  }
+  .job-lead {
+    @apply border-secondary/45;
+    background-image: linear-gradient(180deg, rgba(255, 0, 193, 0.06), transparent 35%);
+  }
+  .job-lead::before {
+    @apply border-secondary shadow-[0_0_12px_theme(colors.secondary)];
+  }
+  .job-free::before {
+    @apply border-dashed;
+  }
+  .job h3 {
+    @apply mt-1.5 font-display text-xl font-bold tracking-[0.02em] text-darktext sm:text-2xl;
+  }
+  .job .org {
+    @apply font-mono text-[0.9375rem] text-primary;
+  }
+  .badge {
+    @apply inline-flex shrink-0 items-center rounded border px-2.5 py-1 font-mono text-xs uppercase tracking-[0.08em];
+  }
+  .duty-title {
+    @apply mb-3 font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-secondary;
+  }
+  .duty-list {
+    @apply list-disc space-y-1.5 pl-5 text-[0.9375rem] text-neutral marker:text-primary/60;
+  }
+
+  /* Product showcase inside the CAIO role */
+  .showcase-group {
+    @apply mb-4 mt-9 flex items-center gap-3 font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-neutral;
+  }
+  .showcase-group::after {
+    content: "";
+    @apply h-px flex-1 bg-line;
+  }
+  .product {
+    @apply relative flex flex-col overflow-hidden rounded-lg border border-line bg-ink/70 transition-colors duration-200 hover:border-primary/45;
+  }
+  .product-media {
+    @apply aspect-[16/8] w-full border-b border-line bg-[#0B1018] object-contain;
+  }
+  .product-logo {
+    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-line bg-surface p-1.5;
+  }
+  .product-logo img {
+    @apply h-full w-full object-contain;
+  }
+  .product h5 {
+    @apply font-display text-lg font-bold tracking-[0.02em] text-darktext;
+  }
+  .product-kicker {
+    @apply font-mono text-[0.8125rem] text-primary;
+  }
+  .product-sub {
+    @apply mb-2 mt-5 font-mono text-xs uppercase tracking-[0.08em] text-secondary;
+  }
+  .status {
+    @apply inline-flex shrink-0 items-center gap-1.5 self-start rounded border px-2 py-0.5 font-mono text-xs;
+  }
+  .status::before {
+    content: "";
+    @apply h-1.5 w-1.5 rounded-full bg-current;
+  }
+  .status-live {
+    @apply border-primary/40 text-primary;
+  }
+  .status-soon {
+    @apply border-secondary/40 text-secondary;
+  }
+  .status-info {
+    @apply border-darktext/25 text-neutral;
+  }
+  .stat-num {
+    @apply font-display text-2xl font-bold text-darktext;
+  }
+
+  /* Disclosure ("details") styled as a quiet toggle */
+  .more > summary {
+    @apply inline-flex min-h-[44px] cursor-pointer list-none items-center gap-2 font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-primary;
+  }
+  .more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .more > summary .chev {
+    @apply transition-transform duration-200;
+  }
+  .more[open] > summary .chev {
+    @apply rotate-180;
+  }
+
+  /* Project gallery */
+  .gallery {
+    @apply flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain;
+    scrollbar-width: none;
+  }
+  .gallery::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery > * {
+    @apply aspect-[16/10] w-full shrink-0 snap-center bg-[#0B1018] object-contain;
+  }
+  .gallery-btn {
+    @apply grid h-10 w-10 place-items-center rounded border border-line bg-ink/80 text-darktext backdrop-blur transition-colors hover:border-primary/60 hover:text-primary disabled:opacity-40 disabled:hover:border-line disabled:hover:text-darktext;
+  }
+
+  .filter-btn {
+    @apply min-h-[40px] rounded border border-line px-3.5 font-mono text-[0.8125rem] text-neutral transition-colors duration-200 hover:border-primary/50 hover:text-darktext;
+  }
+  .filter-btn[aria-pressed="true"] {
+    @apply border-primary bg-primary text-ink;
+  }
+
+  /* Form fields */
+  .field-label {
+    @apply mb-2 block font-mono text-sm text-darktext;
+  }
+  .field {
+    @apply w-full rounded-md border border-darktext/20 bg-ink px-4 py-3 text-darktext placeholder:text-neutral/60 transition-colors focus:border-primary;
+  }
 }
 
-/* Animation delay utilities */
-.animation-delay-50ms {
-    animation-delay: 0.05s;
+/* ------------------------------------------------------------------
+   Motion: content is hidden only when JS confirms it will animate it.
+   ------------------------------------------------------------------ */
+.motion-ok [data-reveal] {
+  opacity: 0;
 }
 
-.animation-delay-100ms {
-    animation-delay: 0.1s;
-}
-
-.animation-delay-150ms {
-    animation-delay: 0.15s;
-}
-
-.animation-delay-200ms {
-    animation-delay: 0.2s;
-}
-
-.animation-delay-250ms {
-    animation-delay: 0.25s;
-}
-
-.animation-delay-300ms {
-    animation-delay: 0.3s;
-}
-
-.animation-delay-350ms {
-    animation-delay: 0.35s;
-}
-
-.animation-delay-400ms {
-    animation-delay: 0.4s;
-}
-
-.animation-delay-450ms {
-    animation-delay: 0.45s;
-}
-
-.animation-delay-500ms {
-    animation-delay: 0.5s;
-}
-
-.animation-delay-550ms {
-    animation-delay: 0.55s;
-}
-
-.animation-delay-600ms {
-    animation-delay: 0.6s;
-}
-
-.animation-delay-650ms {
-    animation-delay: 0.65s;
-}
-
-.animation-delay-700ms {
-    animation-delay: 0.7s;
-}
-
-/* Arsenal Card Background Pattern */
-.arsenal-card-bg-pattern {
-    background-image: radial-gradient(circle, currentColor 1px, transparent 1px), radial-gradient(circle, currentColor 1px, transparent 1px);
-    background-size: 30px 30px;
-    background-position: 0 0, 15px 15px;
-    color: #00ffff;
-    /* This sets the color of the dots in the pattern */
-}
-
-/* Hero Image Blending Effect - V2 (Soft Edges) */
-.hero-image-blended-soft {
-    mix-blend-mode: luminosity;
-    /* Or screen, overlay, etc. */
-    opacity: 0.9;
-    /* Adjust as needed */
-    /* Soft fade-out effect for the edges */
-    -webkit-mask-image: radial-gradient(circle, black 60%, transparent 100%);
-    mask-image: radial-gradient(circle, black 60%, transparent 100%);
-    /* Ensure the image itself is not given a hard border or rounded-full by Tailwind if you want the mask to be the primary shaping mechanism */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
