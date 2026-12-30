@@ -254,9 +254,6 @@
   .status-live {
     @apply border-primary/40 text-primary;
   }
-  .status-soon {
-    @apply border-secondary/40 text-secondary;
-  }
   .status-info {
     @apply border-darktext/25 text-neutral;
   }
